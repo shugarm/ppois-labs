@@ -1,0 +1,39 @@
+
+name: Lab 2 CI
+
+on:
+  push:
+    branches:
+      - main
+      - feature/lab2
+    paths:
+      - 'lab2/**'
+      - 'lab2/.github/workflows/ci.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'lab2/**'
+
+jobs:
+  build-and-test:
+    name: Build and test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake
+        run: cmake -S lab2 -B lab2/build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build project
+        run: cmake --build lab2/build --config Release --parallel
+
+      - name: Run tests
+        run: ctest --test-dir lab2/build -C Release --output-on-failure
