@@ -76,3 +76,28 @@ jobs:
           --print-summary
           --fail-under-line 90
 
+
+  lint:
+    name: Code quality (clang-format, cppcheck, lizard)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install cppcheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cppcheck
+
+      - name: Install Python development tools
+        run: python -m pip install -r lab2/requirements-dev.txt
+
+      - name: Run static analysis
+        run: bash lab2/scripts/lint.sh
+
