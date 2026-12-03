@@ -1,5 +1,4 @@
-
-name: Lab 2 CI
+﻿name: Lab 2 CI
 
 on:
   push:
@@ -8,12 +7,14 @@ on:
       - feature/lab2
     paths:
       - 'lab2/**'
-      - 'lab2/.github/workflows/ci.yml'
+      - '.github/workflows/lab2-ci.yml'
+
   pull_request:
     branches:
       - main
     paths:
       - 'lab2/**'
+      - '.github/workflows/lab2-ci.yml'
 
 jobs:
   build-and-test:
