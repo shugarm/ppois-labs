@@ -1,0 +1,30 @@
+# Build directories
+build/
+build-*/
+out/
+
+# Coverage
+coverage.xml
+coverage/
+*.gcda
+*.gcno
+
+# IDE
+.vs/
+.idea/
+.vscode/
+
+# macOS
+.DS_Store
+._*
+__MACOSX/
+
+# Compiled files
+*.exe
+*.dll
+*.lib
+*.a
+*.obj
+*.o
+*.pdb
+*.ilk
