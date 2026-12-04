@@ -1,0 +1,103 @@
+﻿name: Lab 2 CI
+
+on:
+  push:
+    branches:
+      - main
+      - feature/lab2
+    paths:
+      - 'lab2/**'
+      - '.github/workflows/lab2-ci.yml'
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'lab2/**'
+      - '.github/workflows/lab2-ci.yml'
+
+jobs:
+  build-and-test:
+    name: Build and test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake
+        run: cmake -S lab2 -B lab2/build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build project
+        run: cmake --build lab2/build --config Release --parallel
+
+      - name: Run tests
+        run: ctest --test-dir lab2/build -C Release --output-on-failure
+
+
+  coverage:
+    name: Code coverage (90% minimum)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install gcovr
+        run: python -m pip install gcovr==8.9
+
+      - name: Configure coverage build
+        run: cmake -S lab2 -B lab2/build-coverage -DENABLE_COVERAGE=ON
+
+      - name: Build tests
+        run: cmake --build lab2/build-coverage --parallel
+
+      - name: Run tests
+        run: ctest --test-dir lab2/build-coverage --output-on-failure
+
+      - name: Generate coverage report
+        run: >
+          python -m gcovr
+          -r lab2
+          --object-directory lab2/build-coverage
+          --exclude-directories '.*__MACOSX.*'
+          --filter 'lab2/src/'
+          --exclude 'lab2/src/main.cpp'
+          --print-summary
+          --fail-under-line 90
+
+
+  lint:
+    name: Code quality (clang-format, cppcheck, lizard)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install cppcheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cppcheck
+
+      - name: Install Python development tools
+        run: python -m pip install -r lab2/requirements-dev.txt
+
+      - name: Run static analysis
+        run: bash lab2/scripts/lint.sh
+
